@@ -42,4 +42,4 @@ catalog:
   tailwindcss: ^4.3.4
   tsx: ^4.23.15
   vitest: ^5.1.0
-  minimatch: 11.0.9
+  minimatch: 11.0.10
