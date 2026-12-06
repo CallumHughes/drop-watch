@@ -43,7 +43,7 @@
     "test:skills": "node --test .agents/skills/visual-recap/scripts/*.test.mjs"
   },
   "devDependencies": {
-    "@biomejs/biome": "2.6.8",
+    "@biomejs/biome": "2.6.10",
     "@drop-watch/config": "workspace:*",
     "@types/node": "catalog:",
     "husky": "latest",
@@ -52,7 +52,7 @@
     "minimatch": "catalog:",
     "turbo": "^2.11.10",
     "typescript": "catalog:",
-    "ultracite": "8.3.1"
+    "ultracite": "8.3.2"
   },
   "packageManager": "pnpm@12.26.0+sha512.5b4e5e08e703dcbc8bfe091e747d1cf70b3449d96da39137b050cb4904f3eaa4ce3cf9e45fb09a3290a64f03d8e8b370f95b90ef9a937fd00fb39f83348345a9",
   "engines": {

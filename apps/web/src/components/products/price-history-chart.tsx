@@ -100,7 +100,7 @@ function ChartTooltip({
   }
   return (
     <div className="bg-popover px-2 py-1.5 text-xs ring-1 ring-foreground/15">
-      {showSeriesLabel && entry?.name ? (
+      {showSeriesLabel && entry.name ? (
         <div className="text-muted-foreground">{entry.name}</div>
       ) : null}
       <div className="font-medium tabular-nums">{point.label}</div>
