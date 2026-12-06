@@ -59,7 +59,6 @@ const WHITESPACE = /\s+/u;
 /** Removes `<g>` subtrees whose opening tag matches, counting nesting. */
 function dropGroups(source, opening) {
   let out = source;
-  // biome-ignore lint/suspicious/noUnnecessaryConditions: exits via return.
   while (true) {
     const found = out.match(opening);
     if (!found) {
@@ -68,7 +67,6 @@ function dropGroups(source, opening) {
     const start = found.index;
     let depth = 0;
     let at = start;
-    // biome-ignore lint/suspicious/noUnnecessaryConditions: exits via return or break.
     while (true) {
       const next = out.slice(at).search(GROUP_TAG);
       if (next === -1) {
