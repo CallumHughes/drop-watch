@@ -32,7 +32,7 @@ catalog:
   pg: ^8.23.1
   pg-boss: ^12.38.0
   playwright: 1.65.2
-  better-auth: 1.7.29
+  better-auth: 1.7.30
   resend: ^6.37.0
   react-email: ^6.11.16
   "@react-email/render": ^2.2.0
@@ -42,4 +42,4 @@ catalog:
   tailwindcss: ^4.3.4
   tsx: ^4.23.15
   vitest: ^5.1.0
-  minimatch: 11.0.10
+  minimatch: 11.0.12
