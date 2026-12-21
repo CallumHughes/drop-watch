@@ -1,0 +1,14 @@
+# Security fixes only. Renovate handles routine updates.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    # Turns off version updates; security updates ignore this limit.
+    open-pull-requests-limit: 0
+    groups:
+      security-minor-patch:
+        applies-to: security-updates
+        patterns: [ "*" ]
+        update-types: [ minor, patch ]

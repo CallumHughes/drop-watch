@@ -141,9 +141,14 @@ scripts are covered in [Installation](installation.md) and above.
 
 Renovate ([config](../.github/renovate.json5)) lists pending updates on the
 Dependency Dashboard issue, grouping packages that have to move together. Tick
-one there to open its PR. Fixes for security alerts skip the dashboard and open
-straight away.
+one there to open its PR. Minor and patch npm updates, and fixes for security
+alerts, open without a tick.
 
 When Renovate opens a PR, the `Renovate verify` workflow has Claude read the
 changelogs, run the checks, push any fixes to the branch and comment with what
-it did. Add the `claude-verify` label to run it again. Merging stays manual.
+it did. Add the `claude-verify` label to run it again.
+
+A PR made up only of minor and patch npm updates merges itself once the required
+checks pass, if Claude judged it safe and pushed no fixes. Everything else is
+merged by hand. Dependabot covers security fixes for transitive dependencies,
+and its minor and patch PRs also merge once the checks pass.
