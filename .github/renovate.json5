@@ -6,7 +6,8 @@
   ],
   schedule: ["before 6am on monday"],
   semanticCommitType: "chore",
-  // Nothing opens a PR until it is ticked on the Dependency Dashboard issue.
+  // Except for minor and patch npm updates, nothing opens a PR until it is
+  // ticked on the Dependency Dashboard issue.
   dependencyDashboardApproval: true,
   minimumReleaseAge: "3 days",
   postUpdateOptions: ["pnpmDedupe"],
@@ -91,6 +92,30 @@
       matchManagers: ["docker-compose"],
       matchUpdateTypes: ["major"],
       enabled: false,
+    },
+    // renovate-claude.yml auto-merges PRs labelled automerge-candidate and not
+    // needs-review. A grouped PR gets the labels of every update in it.
+    {
+      matchManagers: ["npm"],
+      matchUpdateTypes: ["minor", "patch"],
+      dependencyDashboardApproval: false,
+      addLabels: ["automerge-candidate"],
+    },
+    {
+      matchManagers: ["!npm"],
+      addLabels: ["needs-review"],
+    },
+    {
+      matchUpdateTypes: [
+        "major",
+        "pin",
+        "pinDigest",
+        "digest",
+        "lockFileMaintenance",
+        "rollback",
+        "replacement",
+      ],
+      addLabels: ["needs-review"],
     },
   ],
   customManagers: [
