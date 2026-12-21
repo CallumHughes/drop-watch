@@ -1,10 +1,11 @@
 name: Renovate verify
 
 # Claude verifies each Renovate PR and pushes any fixes the upgrade needs to its
-# branch. Add the `claude-verify` label to run it again.
+# branch. Add the `claude-verify` label to run it again. Minor and patch npm
+# updates it finds safe without changes merge once the required checks pass.
 on:
   pull_request:
-    types: [ opened, reopened, labeled ]
+    types: [ opened, reopened, labeled, synchronize ]
 
 permissions:
   contents: read
@@ -16,7 +17,8 @@ jobs:
     if: >-
       github.event.pull_request.user.login == 'renovate[bot]' &&
       github.event.pull_request.head.repo.full_name == github.repository &&
-      (github.event.action != 'labeled' || github.event.label.name == 'claude-verify')
+      (github.event.action != 'labeled' || github.event.label.name == 'claude-verify') &&
+      (github.event.action != 'synchronize' || github.event.sender.login == 'renovate[bot]')
     # Job-level, so skipped runs for other labels don't cancel a verify.
     concurrency:
       group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
@@ -27,7 +29,15 @@ jobs:
       contents: write
       pull-requests: write
       id-token: write
+    outputs:
+      safe: ${{ fromJSON(steps.claude.outputs.structured_output || '{}').safe }}
     steps:
+      - name: Cancel auto-merge from an earlier verdict
+        if: github.event.pull_request.auto_merge
+        run: gh pr merge --disable-auto "$PR_URL"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_URL: ${{ github.event.pull_request.html_url }}
       - uses: actions/checkout@v7
         with:
           ref: ${{ github.event.pull_request.head.ref }}
@@ -46,7 +56,8 @@ jobs:
           if [[ -e /proc/sys/kernel/apparmor_restrict_unprivileged_userns ]]; then
             echo 0 | sudo tee /proc/sys/kernel/apparmor_restrict_unprivileged_userns
           fi
-      - uses: anthropics/claude-code-action@v1
+      - id: claude
+        uses: anthropics/claude-code-action@v1
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           allowed_bots: renovate[bot]
@@ -63,9 +74,10 @@ jobs:
 
             1. Read AGENTS.md, then `gh pr view ${{ github.event.pull_request.number }}`
                for what is being upgraded.
-            2. For each major or 0.x minor upgrade, read its changelog or
-               migration notes (in node_modules, or the PR's release notes) and
-               find every affected call site in this repo.
+            2. For each major or 0.x minor upgrade, and any upgrade of
+               better-auth, pg-boss, next, drizzle-orm or drizzle-kit, read its
+               changelog or migration notes (in node_modules, or the PR's
+               release notes) and find every affected call site in this repo.
             3. Run `pnpm check`, `pnpm check-types`, `pnpm test` and
                `SKIP_ENV_VALIDATION=1 pnpm build`. Fix what breaks, plus any
                breaking or deprecated usage the checks miss. Keep fixes minimal.
@@ -77,7 +89,37 @@ jobs:
             5. Comment once on the PR: what changed upstream, what you fixed,
                what you verified, and anything a human should check. If an
                upgrade cannot be made safely, say so and push nothing.
+            6. Return `safe`: true only if every check in step 3 passed, you
+               pushed nothing, you read the notes step 2 asks for, and nothing
+               needs a human. The integration and e2e suites running only in CI
+               is not a reason for false. If in doubt, return false.
           claude_args: |
             --model claude-sonnet-5-5
             --max-turns 80
+            --json-schema '{"type":"object","properties":{"safe":{"type":"boolean"}},"required":["safe"]}'
             --allowedTools "Read,Edit,Write,Glob,Grep,Bash(pnpm install),Bash(pnpm check:*),Bash(pnpm check-types:*),Bash(pnpm fix:*),Bash(pnpm test:*),Bash(pnpm build:*),Bash(SKIP_ENV_VALIDATION=1 pnpm build:*),Bash(pnpm why:*),Bash(pnpm list:*),Bash(git status:*),Bash(git diff:*),Bash(git log:*),Bash(git add:*),Bash(git commit:*),Bash(git push origin HEAD:${{ github.event.pull_request.head.ref }}),Bash(gh pr view:*),Bash(gh pr diff:*),Bash(gh pr comment:*)"
+
+  # Separate from verify, so upgraded packages never run alongside the token.
+  automerge:
+    needs: verify
+    if: needs.verify.outputs.safe == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - name: Enable auto-merge on eligible updates
+        run: |
+          eligible=$(gh pr view "$PR_URL" --json labels --jq \
+            '[.labels[].name] | index("automerge-candidate") != null and index("needs-review") == null')
+          if [[ "$eligible" != "true" ]]; then
+            echo "Not a minor or patch npm update; leaving it for review."
+            exit 0
+          fi
+          # Fails if the branch has moved since Claude checked it.
+          gh pr merge --auto --squash --match-head-commit "$HEAD_SHA" "$PR_URL"
+        env:
+          PR_URL: ${{ github.event.pull_request.html_url }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          # Merges made with GITHUB_TOKEN don't trigger CI on main, so the
+          # images would not be published.
+          GH_TOKEN: ${{ secrets.DEPENDABOT_AUTOMERGE_TOKEN }}
