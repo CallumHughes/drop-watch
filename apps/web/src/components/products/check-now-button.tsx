@@ -12,8 +12,7 @@ import { orpc } from "@/utils/orpc";
 import { useCheckActivity } from "./check-activity";
 
 type CheckNowTarget =
-  | { kind: "listing"; listingId: string }
-  | { kind: "product"; productId: string };
+  { kind: "listing"; listingId: string } | { kind: "product"; productId: string };
 
 /**
  * Enqueues a check onto the queue the worker consumes — for a whole product

@@ -62,13 +62,7 @@ export function parseAvailability(raw: string | undefined | null): Availability 
 
 /** Display-level stock state, richer than the plain boolean the rules engine compares. */
 export type AvailabilityState =
-  | "back_order"
-  | "discontinued"
-  | "in_stock"
-  | "limited"
-  | "out_of_stock"
-  | "pre_order"
-  | "unknown";
+  "back_order" | "discontinued" | "in_stock" | "limited" | "out_of_stock" | "pre_order" | "unknown";
 
 /** Specific tokens mapped ahead of the plain in/out-of-stock split. */
 const STATE_TOKENS: ReadonlyMap<string, AvailabilityState> = new Map([

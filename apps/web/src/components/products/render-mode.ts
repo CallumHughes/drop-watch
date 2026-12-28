@@ -13,9 +13,7 @@
 import type { Listing } from "@drop-watch/api/routers/products";
 
 export type BrowserToggleHint =
-  | { kind: "none" }
-  | { kind: "unavailable-off" }
-  | { kind: "unavailable-on" };
+  { kind: "none" } | { kind: "unavailable-off" } | { kind: "unavailable-on" };
 
 /**
  * @param available Whether a renderer is configured. `undefined` means the
