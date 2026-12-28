@@ -41,8 +41,7 @@ export interface PendingInvite {
  * the admin must copy the link by hand, which `emailError` tells them.
  */
 export type CreateInviteResult =
-  | { error: "already_registered" }
-  | { emailError?: string; emailed: boolean; url: string };
+  { error: "already_registered" } | { emailError?: string; emailed: boolean; url: string };
 
 export const invitesRouter = {
   /**

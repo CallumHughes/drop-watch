@@ -65,8 +65,7 @@ export interface NotifyConfig {
 }
 
 export type NotifyResult =
-  | { httpStatus: number; ok: true }
-  | { error: string; httpStatus?: number; ok: false };
+  { httpStatus: number; ok: true } | { error: string; httpStatus?: number; ok: false };
 
 /**
  * Builds the endpoint, tolerating a trailing slash on the configured base URL.

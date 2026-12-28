@@ -45,8 +45,7 @@ export interface AlertChannel {
 
 /** What a channel's `send` reports. Deliberately the shape of `NotifyResult`. */
 export type ChannelSendResult =
-  | { httpStatus?: number; ok: true }
-  | { error: string; httpStatus?: number; ok: false };
+  { httpStatus?: number; ok: true } | { error: string; httpStatus?: number; ok: false };
 
 /**
  * Everything that is configured to receive alerts, resolved from the settings
