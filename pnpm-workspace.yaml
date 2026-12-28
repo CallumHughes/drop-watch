@@ -31,7 +31,7 @@ catalog:
   hono: ^5.0.0
   pg: ^8.23.1
   pg-boss: ^12.38.0
-  playwright: 1.65.2
+  playwright: 1.66.1
   better-auth: 1.7.30
   resend: ^6.37.0
   react-email: ^6.11.16
